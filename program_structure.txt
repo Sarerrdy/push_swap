@@ -2,129 +2,71 @@ Start
   |
   v
 Parse & Validate Input
+  |   - split arguments
+  |   - reject empty tokens ("", " ")
+  |   - validate integer strings
+  |   - check overflow
+  |   - build stack A
+  |   - check duplicates
   |
   v
-Already Sorted? -----> Yes -----> Exit (no output)
+Already Sorted?
+  |---- Yes → Exit (no output)
   |
   No
   |
   v
-Check Input Size
+sort_stack(a, b)
   |
-  +-- n <= 3  -----> sort_three()   // hardcoded minimal moves
+  +-- size == 2  → sort_two()
   |
-  +-- n <= 5  -----> sort_five()    // hardcoded minimal moves using pb/pa
+  +-- size == 3  → sort_three()
   |
-  +-- n <= 20 -----> sort_small_range() // chunked or greedy rotation
+  +-- size <= 5 → sort_five()
   |
-  +-- n > 20  -----> sort_radix()   // efficient for 100–500 numbers
+  +-- size > 5  → sort_radix()
   |
   v
-Output Instructions (one per line)
+Operations printed by stack ops (sa, pb, ra, etc.)
   |
   v
 End
 
----------------------------------------------------------------------------------------
 
 
 push_swap/
 │
 ├── Makefile
-├── include/
-│   └── push_swap.h
+│
+├── push_swap.h
+│
+├── libft/
+│   ├── ft_atoi.c
+│   ├── ft_split.c
+│   ├── ft_strlen.c
+│   ├── ...
+│   └── libft.a
 │
 ├── src/
 │   ├── main.c
+│   ├── sort_stack.c
+│   │
 │   ├── input_parsing.c
+│   ├── input_parsing_utils.c
 │   ├── error_handling.c
-│   ├── stack_swap.c        // sa, sb, ss
-│   ├── stack_push.c        // pa, pb
-│   ├── stack_rotate.c      // ra, rb, rr
-│   ├── stack_rotate_utils.c// rra, rrb, rrr
-│   ├── sort_small.c        // ≤5 numbers
-│   ├── sort_chunked.c      // chunked sorting
-│   ├── sort_chunked_utils.c// helper functions for chunk logic
-│   ├── sort_radix.c        // radix sorting
-│   └── output.c            // print instructions
+│   │
+│   ├── stack_swap.c
+│   ├── stack_push.c
+│   ├── stack_rotate.c
+│   ├── stack_reverse_rotate.c
+│   ├── stack_utils.c
+│   │
+│   ├── sort_small.c
+│   ├── sort_radix.c
+│   │
+│   └── output.c
 │
-├── libft/                  // your libft functions
-│   └── ...
-│
-└── tests/                  // optional test scripts
+└── tests/
     ├── test_input.sh
     └── test_cases.txt
-
-
-
-------------------------------------------------------------------------------------
-
-
-# File Responsibilities and Function Prototypes
-
-include/push_swap.h
-- typedef struct s_node → Defines a stack node (value + pointer).
-- typedef struct s_stack → Defines a stack (top pointer + size).
-- typedef struct s_chunk → Defines chunk boundaries for chunked sort.
-- Prototypes for all functions across files.
-
-src/main.c
-- int main(int argc, char **argv);
-
-src/input_parsing.c
-- t_stack *parse_input(int argc, char **argv);
-- int check_duplicates(t_stack *a);
-- int check_limits(char *arg);
-
-src/error_handling.c
-- void print_error(void);
-- void free_stack(t_stack *stack);
-- void free_all(t_stack *a, t_stack *b);
-
-src/stack_swap.c
-- void sa(t_stack *a);
-- void sb(t_stack *b);
-- void ss(t_stack *a, t_stack *b);
-
-src/stack_push.c
-- void pa(t_stack *a, t_stack *b);
-- void pb(t_stack *a, t_stack *b);
-
-src/stack_rotate.c
-- void ra(t_stack *a);
-- void rb(t_stack *b);
-- void rr(t_stack *a, t_stack *b);
-
-src/stack_rotate_utils.c
-- void rra(t_stack *a);
-- void rrb(t_stack *b);
-- void rrr(t_stack *a, t_stack *b);
-
-src/sort_small.c
-- void sort_two(t_stack *a);
-- void sort_three(t_stack *a);
-- void sort_five(t_stack *a, t_stack *b);
-
-src/sort_chunked.c
-- void sort_chunked(t_stack *a, t_stack *b);
-
-src/sort_chunked_utils.c
-- void push_chunk(t_stack *a, t_stack *b, t_chunk *chunk);
-- void reorder_b(t_stack *b);
-
-src/sort_radix.c
-- void sort_radix(t_stack *a, t_stack *b);
-- int *normalize(t_stack *a);
-- void radix_pass(t_stack *a, t_stack *b, int bit);
-
-src/output.c
-- void print_instruction(char *instr);
-- void print_sequence(char **sequence, int count);
-
-libft/
-- Standard helper functions (ft_atoi, ft_split, ft_strlen, etc.) used for parsing and validation.
-
-tests/
-- test_input.sh → Script to run multiple test cases.
-- test_cases.txt → Sample inputs for debugging.
 

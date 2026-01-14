@@ -1,54 +1,288 @@
-# 🌀 Push_swap
+# push_swap
 
-Push_swap is a 42 school project that implements a sorting algorithm under strict constraints.  
-The program receives a list of integers as arguments and outputs a sequence of stack operations that sorts them in ascending order.
+A fast, memory‑safe stack‑sorting program written in C for the 42 curriculum.  
+The goal is to sort a list of integers using only a limited set of stack operations,  
+outputting the shortest possible sequence of valid moves.
+
+This implementation focuses on:
+
+- strict and robust input validation  
+- clean stack architecture  
+- optimal small‑sort logic (≤ 5 elements)  
+- efficient radix sort for large inputs  
+- leak‑free memory management  
+- full Norm compliance  
 
 ---
 
-## 📋 Project Overview
+## 📌 Table of Contents
 
-- **Goal:** Sort a stack of integers using two stacks (`a` and `b`) and a limited set of operations.
-- **Constraints:** 
-  - Only allowed operations: `sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb`, `rrr`.
-  - Must minimize the number of instructions.
-  - Norminette compliance (≤25 lines per function, ≤5 functions per file, ≤4 arguments per function).
+- [Overview](#overview)
+- [Allowed Operations](#allowed-operations)
+- [Program Flow](#program-flow)
+- [Directory Structure](#directory-structure)
+- [Compilation](#compilation)
+- [Usage](#usage)
+- [Input Validation](#input-validation)
+- [Sorting Algorithms](#sorting-algorithms)
+- [File Responsibilities](#file-responsibilities)
+- [Testing](#testing)
+- [Author](#author)
 
 ---
 
-## 📂 Project Structure
+## ## Overview
+
+`push_swap` receives a list of integers and outputs a sequence of stack operations  
+that sorts them in ascending order.  
+The program itself must not print anything except valid operations.
+
+---
+
+## ## Allowed Operations
+
+- **Swap**
+  - `sa`  `sb`  `ss`
+
+- **Push**
+  - `pa`  `pb`
+
+- **Rotate**
+  - `ra`  `rb`  `rr`
+
+- **Reverse Rotate**
+  - `rra` `rrb` `rrr`
+
+
+
+Each operation must be printed exactly once per line.
+
+---
+
+## ## Program Flow
+```
+Start
+|
+Parse & Validate Input
+|   - split arguments
+|   - reject empty tokens ("", " ")
+|   - validate integer strings
+|   - check overflow
+|   - build stack A
+|   - check duplicates
+|
+Already Sorted?
+|   Yes → Exit (no output)
+|
+No
+|
+sort_stack(a, b)
+|-- size == 2  → sort_two()
+|-- size == 3  → sort_three()
+|-- size <= 5 → sort_five()
+|-- size > 5  → sort_radix()
+|
+Operations printed by stack ops
+|
+End
+```
+
+
+---
+
+## ## Directory Structure
 
 ```
 push_swap/
+│
 ├── Makefile
-├── include/
-│   └── push_swap.h
+├── push_swap.h
+│
+├── libft/
+│   └── ... (libft sources + libft.a)
+│
 ├── src/
 │   ├── main.c
+│   ├── sort_stack.c
+│   │
 │   ├── input_parsing.c
+│   ├── input_parsing_utils.c
 │   ├── error_handling.c
+│   │
 │   ├── stack_swap.c
 │   ├── stack_push.c
 │   ├── stack_rotate.c
-│   ├── stack_rotate_utils.c
+│   ├── stack_reverse_rotate.c
+│   ├── stack_utils.c
+│   │
 │   ├── sort_small.c
-│   ├── sort_chunked.c
-│   ├── sort_chunked_utils.c
 │   ├── sort_radix.c
+│   │
 │   └── output.c
-├── libft/
+│
 └── tests/
+├── test_input.sh
+└── test_cases.txt
 ```
 
-## Compilation
-`make`
+---
 
-## Usage
-`./push_swap 4 67 3 87 23`
+## ## Compilation
 
-## Example Output
-`pb`
-`pb`
-`sa`
-`ra`
-`pa`
-`pa`
+
+Run:
+
+```bash
+make
+```
+
+Clean object files:
+
+```bash
+make clean
+```
+
+Full clean:
+
+```bash
+make fclean
+```
+
+Rebuild:
+
+```bash
+make re
+```
+
+...
+
+## ## Usage
+
+./push_swap <numbers>
+
+```bash
+./push_swap 3 2 5
+sa
+```
+
+Example:
+
+```bash
+./push_swap 3 2 5
+sa
+```
+
+Using a quoted argument:
+
+```bash
+./push_swap "3 2 5"
+sa
+```
+
+
+---
+
+## ## Input Validation
+
+The program rejects:
+
+- non‑numeric characters  
+- empty strings (`""`)  
+- whitespace‑only strings (`"   "`)  
+- overflows (`2147483648`, `-2147483649`)  
+- invalid signs (`+--5`)  
+- duplicates (`1 2 3 2`)  
+
+On error:
+
+`Error`
+
+
+---
+
+## ## Sorting Algorithms
+
+### **Small Sort (≤ 5 elements)**
+
+- `sort_two()`  
+- `sort_three()`  
+- `sort_five()` (extract min values using pb/pa)
+
+### **Large Sort (> 5 elements)**
+
+- Radix sort on normalized indices  
+- O(n * log n) complexity  
+- Very efficient for 100–500 numbers  
+
+---
+
+## ## File Responsibilities
+
+### **push_swap.h**
+- struct definitions  
+- function prototypes  
+
+### **main.c**
+- initializes stacks  
+- calls `parse_input`  
+- calls `sort_stack`  
+- frees memory  
+
+### **sort_stack.c**
+- chooses the correct sorting algorithm  
+
+### **input_parsing.c / input_parsing_utils.c**
+- splitting  
+- validation  
+- overflow checking  
+- building the stack  
+
+### **stack_*.c**
+- all stack operations  
+- each prints its own instruction  
+
+### **sort_small.c**
+- optimal logic for ≤ 5 elements  
+
+### **sort_radix.c**
+- index normalization  
+- bitwise radix passes  
+
+### **output.c**
+- printing helpers  
+
+### **error_handling.c**
+- `print_error()`  
+- `free_stack()`  
+
+---
+
+## ## Testing
+
+Run the included test script:
+
+`./tests/test_input.sh`
+
+
+Or manually:
+
+`ARG="3 2 1"; ./push_swap $ARG | wc -l`
+
+
+Check correctness with a checker:
+
+`./push_swap $ARG | ./checker $ARG`
+
+```
+ARG=$(seq 1 100 | shuf)
+./push_swap $ARG | tee ops.txt | wc -l
+./push_swap $ARG | ./checker $ARG
+```
+
+---
+
+## ## Author
+
+- **Edmond Ina**  
+- 42Vienna — push_swap project  
+- Full‑stack developer  
